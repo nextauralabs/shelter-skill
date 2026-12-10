@@ -8,11 +8,10 @@ Shelter connects your bank accounts via Plaid and gives you (and your AI agents)
 
 1. **Sign up** at **[shelter.money](https://shelter.money)**
 2. **Connect your bank** — takes ~60 seconds via Plaid
-3. **Generate an API key** in the app under Settings > API Keys
-4. **Install the skill** (pick one):
+3. **Install the skill** (pick one):
 
 ```bash
-# Claude Code plugin (skill + Shelter MCP server)
+# Claude Code plugin (skill + hosted Shelter MCP server)
 /plugin marketplace add nextauralabs/shelter-skill
 /plugin install shelter@shelter-skills
 
@@ -27,25 +26,26 @@ clawhub install shelter
 # Copy SKILL.md and references/ into ~/.claude/skills/shelter/
 ```
 
-5. **Set your key**. The Claude Code plugin asks for it during `/plugin install` and stores it securely. For the other options, export it:
+4. **Connect your account**. With the Claude Code plugin, run `/mcp`, pick `shelter` and sign in with your Shelter account. No API key is needed. For the other options, generate an API key in the app under Settings > API Keys and export it:
+
 ```bash
 export SHELTER_API_KEY="wv_your_key_here"
 ```
 
-6. **Ask your agent anything about your money** — it handles the rest.
+5. **Ask your agent anything about your money** — it handles the rest.
 
 ## What your agent can do
 
-| Ask your agent... | What happens |
-|---|---|
-| "How am I doing?" | Checks safe-to-spend, stress level, upcoming income |
-| "When do I run out of money?" | Calculates runway and predicts the next cash crunch |
-| "What does next week look like?" | 14-day day-by-day balance forecast |
+| Ask your agent...                   | What happens                                                   |
+| ----------------------------------- | -------------------------------------------------------------- |
+| "How am I doing?"                   | Checks safe-to-spend, stress level, upcoming income            |
+| "When do I run out of money?"       | Calculates runway and predicts the next cash crunch            |
+| "What does next week look like?"    | 14-day day-by-day balance forecast                             |
 | "Any problems I should know about?" | Surfaces zombie subscriptions, spending spikes, upcoming bills |
-| "Where am I wasting money?" | Finds savings opportunities with estimated annual savings |
-| "Can I afford $200 headphones?" | Simulates the purchase against your real cash flow |
-| "Give me today's coaching" | Personalized financial coaching with specific action items |
-| Complex financial questions | Routes to Guardian AI for nuanced, contextual advice |
+| "Where am I wasting money?"         | Finds savings opportunities with estimated annual savings      |
+| "Can I afford $200 headphones?"     | Simulates the purchase against your real cash flow             |
+| "Give me today's coaching"          | Personalized financial coaching with specific action items     |
+| Complex financial questions         | Routes to Guardian AI for nuanced, contextual advice           |
 
 ## Security
 

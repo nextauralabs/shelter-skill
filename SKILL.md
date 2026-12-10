@@ -21,7 +21,7 @@ Connect to a user's Shelter financial data via the Agent API. All endpoints retu
 
 ## Shelter MCP tools come first
 
-If the `shelter_*` MCP tools are available (the Claude Code plugin installs them), use them instead of curl. They hold the user's key, so `SHELTER_API_KEY` does not need to be set in the shell. Each endpoint below has a matching tool: `/v1/status` is `shelter_status`, `/v1/coach/daily` is `shelter_coach_daily`, and so on. Use the curl examples only when those tools are absent.
+If the `shelter_*` MCP tools are available (the Claude Code plugin connects them to Shelter's hosted server at `https://mcp.shelter.money/mcp`), use them instead of curl. The user signs in with their Shelter account once, so no API key or `SHELTER_API_KEY` is needed. If a tool says the user must sign in, tell them to run `/mcp`, pick `shelter` and authenticate. Each endpoint below has a matching tool: `/v1/status` is `shelter_status`, `/v1/coach/daily` is `shelter_coach_daily`, and so on. Use the curl examples only when those tools are absent.
 
 ## Authentication
 
@@ -36,18 +36,18 @@ All examples below use these variables. Confirm they're set before making any ca
 
 Use this to pick the right endpoint for the user's question:
 
-| User wants to know... | Endpoint | Cost |
-|------------------------|----------|------|
-| "How am I doing?" / "Can I spend today?" | `GET /v1/status` | Cheap |
-| "When do I run out of money?" | `GET /v1/runway` | Cheap |
-| "What does next week look like?" | `GET /v1/forecast` | Medium |
-| "Any problems I should know about?" | `GET /v1/alerts` | Medium |
-| "Where am I wasting money?" | `GET /v1/opportunities` | Medium |
-| "Give me the full picture" | `GET /v1/context` | Medium |
-| "Can I afford X?" | `POST /v1/affordability` | Medium |
-| "Give me today's coaching" | `GET /v1/coach/daily` | Medium |
-| "Help me with [debt/savings/bills]" | `GET /v1/coach/advice?topic=` | Medium |
-| Complex/nuanced question | `POST /v1/ask` | Expensive |
+| User wants to know...                    | Endpoint                      | Cost      |
+| ---------------------------------------- | ----------------------------- | --------- |
+| "How am I doing?" / "Can I spend today?" | `GET /v1/status`              | Cheap     |
+| "When do I run out of money?"            | `GET /v1/runway`              | Cheap     |
+| "What does next week look like?"         | `GET /v1/forecast`            | Medium    |
+| "Any problems I should know about?"      | `GET /v1/alerts`              | Medium    |
+| "Where am I wasting money?"              | `GET /v1/opportunities`       | Medium    |
+| "Give me the full picture"               | `GET /v1/context`             | Medium    |
+| "Can I afford X?"                        | `POST /v1/affordability`      | Medium    |
+| "Give me today's coaching"               | `GET /v1/coach/daily`         | Medium    |
+| "Help me with [debt/savings/bills]"      | `GET /v1/coach/advice?topic=` | Medium    |
+| Complex/nuanced question                 | `POST /v1/ask`                | Expensive |
 
 **Always start with the cheapest endpoint that answers the question.** Only use `/v1/ask` when structured endpoints can't answer it.
 
@@ -73,6 +73,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `safeToSpend` — dollars available after upcoming commitments
 - `safeDays` — days of runway at current burn rate
 - `stressLevel` — `low` | `medium` | `high` | `critical`
@@ -99,6 +100,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `safeDays` — days of remaining runway
 - `burnRate` — average daily spending (last 30 days)
 - `breathingRoom` — buffer after commitments
@@ -129,6 +131,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `forecast[]` — array of daily projections: `{ date, projectedBalance, events[], isCrunch, isTight }`
 - `summary` — `{ crunchDays, tightDays, lowestBalance, highestBalance }`
 
@@ -150,6 +153,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `alerts[]` — `{ id, type, severity, title, description, amount?, daysUntil?, evidence? }`
 - `count` — total alerts
 - `hasCritical` — boolean
@@ -172,6 +176,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `opportunities[]` — `{ id, type, title, description, potentialSavings, difficulty, actionUrl? }`
 - `totalPotentialSavings` — annual savings if all opportunities are acted on
 
@@ -193,6 +198,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `snapshot` — `{ availableBalance, breathingRoom, daysOfBreathingRoom, upcomingIncome, commitments[] }`
 - `highlights` — `{ urgentActions, biggestOpportunities, recentWins }`
 - `alerts[]` — same format as alerts endpoint
@@ -219,6 +225,7 @@ curl -s -X POST -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `canAfford` — boolean
 - `safeToSpendAfter` — remaining safe-to-spend after the purchase
 - `impactOnRunway` — how many fewer days of runway
@@ -245,6 +252,7 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `messageType` — `daily_checkin` | `alert` | `celebration` | `suggestion` | `warning`
 - `headline` — short headline
 - `body` — 2-4 sentences of coaching with specific numbers
@@ -292,6 +300,7 @@ curl -s -X POST -H "X-Shelter-Key: $SHELTER_API_KEY" \
 ```
 
 **Key response fields**:
+
 - `response` — Guardian AI's natural language answer
 - `confidence` — 0-100
 - `relatedAlerts[]` — IDs of relevant alerts
@@ -305,31 +314,31 @@ curl -s -X POST -H "X-Shelter-Key: $SHELTER_API_KEY" \
 
 API key tier is automatically set based on your Shelter subscription:
 
-| | Free | Premium ($9.99/mo) |
-|---|---|---|
-| AI queries (`/v1/ask`) | 5/day | 100/day |
-| All other requests | 100/day | 10,000/day |
-| Per-minute burst | 10/min | 60/min |
+|                        | Free    | Premium ($9.99/mo) |
+| ---------------------- | ------- | ------------------ |
+| AI queries (`/v1/ask`) | 5/day   | 100/day            |
+| All other requests     | 100/day | 10,000/day         |
+| Per-minute burst       | 10/min  | 60/min             |
 
 Keys automatically upgrade/downgrade when your subscription changes.
 
 ### Per-Endpoint Limits
 
-| Endpoint group | Starter | Premium |
-|----------------|-----------|--------------|
-| Status, Runway | 60/hour | 60/hour |
+| Endpoint group                                          | Starter | Premium |
+| ------------------------------------------------------- | ------- | ------- |
+| Status, Runway                                          | 60/hour | 60/hour |
 | Forecast, Alerts, Opportunities, Context, Affordability | 60/hour | 60/hour |
-| Coach (daily, advice) | 60/hour | 60/hour |
-| Ask (Guardian AI) | 5/day | 100/day |
+| Coach (daily, advice)                                   | 60/hour | 60/hour |
+| Ask (Guardian AI)                                       | 5/day   | 100/day |
 
 ## Error Codes
 
-| Code | Meaning | What to do |
-|------|---------|------------|
-| 401 | Invalid or missing API key | Check `SHELTER_API_KEY` is set and valid |
-| 403 | Key lacks required scope | User needs to update key permissions at shelter.money |
-| 429 | Rate limit exceeded | Wait and retry. Check `Retry-After` header |
-| 500 | Server error | Wait a moment and retry |
+| Code | Meaning                    | What to do                                            |
+| ---- | -------------------------- | ----------------------------------------------------- |
+| 401  | Invalid or missing API key | Check `SHELTER_API_KEY` is set and valid              |
+| 403  | Key lacks required scope   | User needs to update key permissions at shelter.money |
+| 429  | Rate limit exceeded        | Wait and retry. Check `Retry-After` header            |
+| 500  | Server error               | Wait a moment and retry                               |
 
 If you get a 401, tell the user to check their API key. Don't retry auth errors.
 
