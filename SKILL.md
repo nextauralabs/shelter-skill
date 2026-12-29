@@ -203,9 +203,10 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 - `highlights` — `{ urgentActions, biggestOpportunities, recentWins }`
 - `alerts[]` — same format as alerts endpoint
 - `spendingInsights` — `{ summary, byCategory, topMerchants, anomalies }`
-- `upcomingEvents[]` — `{ type, name, amount, currentDate, priority }`
+- `upcomingEvents[]` — `{ type, name, amount, currentDate, priority }`; income rows add `payBasis`, and `unconfirmed: true` when the user typed the pay in
+- `untrackedLenders[]` — lenders the user pays that are in no debt total; the amount owed is unknown
 
-**How to summarize**: Start with available balance and breathing room. Highlight urgent actions. Mention recent wins (positive reinforcement). Dive into spending insights only if the user asks.
+**How to summarize**: Start with available balance and breathing room. Highlight urgent actions. Mention recent wins (positive reinforcement). Dive into spending insights only if the user asks. Call typed pay unconfirmed. If you state a debt total, name the `untrackedLenders` it leaves out.
 
 ---
 
@@ -291,6 +292,8 @@ Ask Guardian AI a free-form question about the user's finances. This is the most
 **When to use**: Nuanced questions, planning advice, or follow-ups that need reasoning.
 
 **When NOT to use**: Questions answerable by structured endpoints above. Always try those first.
+
+**Permissions**: `ask:write` alone answers from status and upcoming events. Questions about accounts, debts, spending or lenders also need `context:read`.
 
 ```bash
 curl -s -X POST -H "X-Shelter-Key: $SHELTER_API_KEY" \
