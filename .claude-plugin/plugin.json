@@ -1,7 +1,7 @@
 {
   "name": "shelter",
   "description": "Connect to your Shelter financial data. Check safe-to-spend, predict cash crunches, find zombie subscriptions, simulate purchases, get AI coaching, and ask Guardian AI about your money.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "homepage": "https://shelter.money/developers",
   "repository": "https://github.com/nextauralabs/shelter-skill",
   "license": "MIT",

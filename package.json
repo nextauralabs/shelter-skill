@@ -1,6 +1,6 @@
 {
   "name": "@shelter.money/agent-skill",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Shelter — Your AI financial advisor, connected to your real bank data.",
   "author": "Shelter Finance <support@shelter.money>",
   "license": "MIT",
@@ -38,6 +38,6 @@
     "!.claude-plugin/icon.png"
   ],
   "dependencies": {
-    "@shelter.money/mcp": "1.0.7"
+    "@shelter.money/mcp": "1.1.1"
   }
 }
