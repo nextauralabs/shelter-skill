@@ -19,6 +19,10 @@ Shelter connects your bank accounts via Plaid and gives you (and your AI agents)
 npm install -g @shelter.money/agent-skill
 npm explore -g @shelter.money/agent-skill -- npm run install:skill
 
+# npm, for one project only (run inside the project)
+npm install @shelter.money/agent-skill
+npm explore @shelter.money/agent-skill -- npm run install:skill
+
 # ClawHub
 clawhub install shelter
 

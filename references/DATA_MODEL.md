@@ -121,13 +121,23 @@ Full financial overview combining multiple data sources.
 | `alerts`                       | array        | Same format as alerts endpoint                                                                                                                                                            |
 | `spendingInsights`             | object       | `{ summary, byCategory, topMerchants, anomalies }`                                                                                                                                        |
 | `upcomingEvents`               | array        | `[{ type, name, amount, currentDate, priority }]`. Income rows add `payBasis` and `unconfirmed`                                                                                           |
+| `worth`                        | object       | `{ note, leaveAlone, paid, paidStatus }`. See below. Missing when Shelter has nothing to say here                                                                                         |
 | `debts`                        | array        | Debts Shelter tracks                                                                                                                                                                      |
 | `debtSummary`                  | object\|null | Totals for `debts` only                                                                                                                                                                   |
 | `untrackedLenders`             | array\|null  | Lenders the user pays that `debts` does not cover: `[{ name, kind, planCount, paymentsSeen, lastPaymentDate, cadence, inDebtTotal, amountOwed }]`. `null` means they could not be checked |
+| `debtRoadmap`                  | object       | The step out of debt the Debts page shows: `{ status, step, title, now, facts, debtFreeMonth, noDateReason }`. Only `status` when it is `no_debts_found` or `unavailable`                 |
+
+`worth.leaveAlone` lists the things the user chose to keep: never suggest cancelling, pausing, cutting back on or replacing one. Their charges stay in `upcomingEvents`, where a subscription they keep has `isKept: true`.
+
+`worth.paid` is what they paid for things they choose to pay for: `[{ name, currency, amountCents, payments, since, lastDate, lastCents, returnedPayments, returnedCents, answer }]`. Amounts are in cents and cover the past year. When Shelter has seen less than that, `since` is the first day it covers; otherwise it is `null`. Payments the bank sent back are left out and counted in `returnedPayments`. It is money already spent, so do not call it a saving, and it does not show when anything renews.
+
+The list can be incomplete. It has only amounts in the forecast's currency (`authority.currency`), and at most the 25 largest, so do not add it up and call it everything they paid. While the forecast is held back (`authority.status` is not `authoritative`), `paid` is `null` and `paidStatus` is `held_back`: say the amounts are not available now, not that nothing was paid. `worth` itself is missing then when the user keeps nothing.
 
 `payBasis` is `bank_deposits` when Shelter found the pay in past deposits and `typed_by_user` when the user entered it. Typed pay also has `unconfirmed: true`: do not say it arrived.
 
 `untrackedLenders` come from payments in the last 90 days. What is owed is unknown, so `amountOwed` is always `null` and they are in no debt total. Say so when you give a total.
+
+`debtRoadmap.now` is the one thing to do next, in the app's own words. `debtFreeMonth` (`YYYY-MM`) assumes the user keeps paying what they pay now and adds nothing new. When it is `null`, `noDateReason` says why: `list_debts`, `payday`, `needs_details`, `mixed_currency`, `growing`, `typed_pay` or `unconfirmed_pay`. `unavailable` means it could not be worked out, not that there is no debt.
 
 ## Affordability (`/v1/affordability`)
 

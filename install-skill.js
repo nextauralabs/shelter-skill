@@ -1,16 +1,12 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
+const { getSkillDir } = require('./skill-dir');
 
-const SKILL_NAME = 'shelter';
 const FILES_TO_COPY = ['SKILL.md'];
 const DIRS_TO_COPY = ['references'];
 
-// Determine install location: project-level if inside node_modules, else global
-const isProjectInstall = __dirname.includes('node_modules');
-const skillDir = isProjectInstall
-  ? path.join(process.cwd(), '.claude', 'skills', SKILL_NAME)
-  : path.join(require('os').homedir(), '.claude', 'skills', SKILL_NAME);
+const skillDir = getSkillDir();
 
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
