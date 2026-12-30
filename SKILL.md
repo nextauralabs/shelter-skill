@@ -205,8 +205,11 @@ curl -s -H "X-Shelter-Key: $SHELTER_API_KEY" \
 - `spendingInsights` — `{ summary, byCategory, topMerchants, anomalies }`
 - `upcomingEvents[]` — `{ type, name, amount, currentDate, priority }`; income rows add `payBasis`, and `unconfirmed: true` when the user typed the pay in
 - `untrackedLenders[]` — lenders the user pays that are in no debt total; the amount owed is unknown
+- `debtRoadmap` — the user's step out of debt: `{ status, step, title, now, facts[], debtFreeMonth, noDateReason }`. `status` is `available`, `no_debts_found` or `unavailable`
+- `worth.leaveAlone[]` — things the user chose to keep. Never suggest cancelling, pausing, cutting back on or replacing one
+- `worth.paid[]` — what they paid over the past year for things they choose to pay for. Say the period with it (`since` when a row has one). It is not a saving, and it does not show when anything renews. Only amounts in the forecast's currency are listed. `null` with `paidStatus: "held_back"` means the amounts wait for a sound forecast, not that nothing was paid
 
-**How to summarize**: Start with available balance and breathing room. Highlight urgent actions. Mention recent wins (positive reinforcement). Dive into spending insights only if the user asks. Call typed pay unconfirmed. If you state a debt total, name the `untrackedLenders` it leaves out.
+**How to summarize**: Start with available balance and breathing room. Highlight urgent actions. Mention recent wins (positive reinforcement). Dive into spending insights only if the user asks. Call typed pay unconfirmed. If you state a debt total, name the `untrackedLenders` it leaves out. For "how do I get out of debt", lead with `debtRoadmap.now`; never add an extra payment, order or date it does not give.
 
 ---
 

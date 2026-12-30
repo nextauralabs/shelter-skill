@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 const fs = require('fs');
-const path = require('path');
+const { getSkillDir } = require('./skill-dir');
 
-const SKILL_NAME = 'shelter';
-
-const isProjectInstall = __dirname.includes('node_modules');
-const skillDir = isProjectInstall
-  ? path.join(process.cwd(), '.claude', 'skills', SKILL_NAME)
-  : path.join(require('os').homedir(), '.claude', 'skills', SKILL_NAME);
+const skillDir = getSkillDir();
 
 try {
   if (fs.existsSync(skillDir)) {
